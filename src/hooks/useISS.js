@@ -47,7 +47,7 @@ export function useISS() {
 
   const fetchISS = useCallback(async () => {
     try {
-      const res = await fetch('http://api.open-notify.org/iss-now.json');
+      const res = await fetch('/api/iss-now');
       if (!res.ok) throw new Error('API error');
       const data = await res.json();
       const lat = parseFloat(data.iss_position.latitude);
@@ -80,7 +80,7 @@ export function useISS() {
 
   const fetchAstronauts = useCallback(async () => {
     try {
-      const res = await fetch('http://api.open-notify.org/astros.json');
+      const res = await fetch('/api/astros');
       const data = await res.json();
       setAstronauts(data.people);
       setAstronautCount(data.number);

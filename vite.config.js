@@ -6,15 +6,15 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     proxy: {
-      '/rss/tech': {
-        target: 'https://techcrunch.com',
+      '/api/iss-now': {
+        target: 'http://api.open-notify.org',
         changeOrigin: true,
-        rewrite: () => '/feed/',
+        rewrite: () => '/iss-now.json',
       },
-      '/rss/science': {
-        target: 'https://www.sciencedaily.com',
+      '/api/astros': {
+        target: 'http://api.open-notify.org',
         changeOrigin: true,
-        rewrite: () => '/rss/top/science.xml',
+        rewrite: () => '/astros.json',
       },
     },
   },
