@@ -1,122 +1,128 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import './index.css';
+import Header from './components/Header';
+import ISSTracker from './components/ISSTracker';
+import NewsDashboard from './components/NewsDashboard';
+import Analytics from './components/Analytics';
+import Chatbot from './components/Chatbot';
+import { ToastProvider, useToast } from './components/Toast';
+import { useISS } from './hooks/useISS';
+import { useNews } from './hooks/useNews';
+import { useTheme } from './hooks/useTheme';
 
-function App() {
-  const [count, setCount] = useState(0)
+const pageVariants = {
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -8 },
+};
+
+function Dashboard() {
+  const [activeTab, setActiveTab] = useState('iss');
+  const { isDark, toggle: toggleTheme } = useTheme();
+  const toast = useToast();
+
+  const {
+    position, trajectory, speed, speedHistory,
+    astronauts, astronautCount, location,
+    loading: issLoading, error: issError, lastUpdated, refresh: refreshISS,
+  } = useISS();
+
+  const { articles, loading: newsLoading, error: newsError, refresh: refreshNewsBase } = useNews();
+
+  const refreshNews = () => {
+    refreshNewsBase();
+    toast('Fetching latest news…', 'info');
+  };
+
+  const handleRefreshISS = () => {
+    refreshISS();
+    toast('ISS data refreshed', 'success');
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-primary)' }}>
+      <Header
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        isDark={isDark}
+        toggleTheme={toggleTheme}
+        speed={speed}
+        astronautCount={astronautCount}
+      />
 
-      <div className="ticks"></div>
+      <main style={{ maxWidth: '1400px', margin: '0 auto', padding: '1.5rem' }}>
+        <AnimatePresence mode="wait">
+          {activeTab === 'iss' && (
+            <motion.div key="iss" variants={pageVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.25 }}>
+              <div style={{ marginBottom: '1rem' }}>
+                <h2 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'Space Grotesk, sans-serif' }}>
+                  🛰️ ISS Live Tracker
+                </h2>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '2px' }}>
+                  Real-time position · Updates every 15 seconds · {trajectory.length} positions tracked
+                </p>
+              </div>
+              <ISSTracker
+                position={position}
+                trajectory={trajectory}
+                speed={speed}
+                astronauts={astronauts}
+                astronautCount={astronautCount}
+                location={location}
+                loading={issLoading}
+                error={issError}
+                lastUpdated={lastUpdated}
+                refresh={handleRefreshISS}
+                isDark={isDark}
+              />
+            </motion.div>
+          )}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+          {activeTab === 'news' && (
+            <motion.div key="news" variants={pageVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.25 }}>
+              <div style={{ marginBottom: '1rem' }}>
+                <h2 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'Space Grotesk, sans-serif' }}>
+                  📰 News Dashboard
+                </h2>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '2px' }}>
+                  Technology & Science · Cached 15 min · {articles.length} articles
+                </p>
+              </div>
+              <NewsDashboard
+                articles={articles}
+                loading={newsLoading}
+                error={newsError}
+                refresh={refreshNews}
+              />
+            </motion.div>
+          )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+          {activeTab === 'charts' && (
+            <motion.div key="charts" variants={pageVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.25 }}>
+              <div style={{ marginBottom: '1rem' }}>
+                <h2 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'Space Grotesk, sans-serif' }}>
+                  📊 Data Analytics
+                </h2>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '2px' }}>
+                  ISS speed trend · News category distribution
+                </p>
+              </div>
+              <Analytics speedHistory={speedHistory} articles={articles} isDark={isDark} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </main>
+
+      <Chatbot issData={position ? { ...position, speed } : null} articles={articles} />
+    </div>
+  );
 }
 
-export default App
+export default function App() {
+  return (
+    <ToastProvider>
+      <Dashboard />
+    </ToastProvider>
+  );
+}
